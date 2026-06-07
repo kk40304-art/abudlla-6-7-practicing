@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Welcome Abdulla - Lesson 18 Game</title>
+<style>
+  :root{--green:#22c55e;--red:#ef4444;--gold:#facc15;--dark:#1f2937;--cream:#fff7ed;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial, Helvetica, sans-serif;min-height:100vh;color:white;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.55)),url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=80') center/cover fixed no-repeat;}
+  .wrap{max-width:980px;margin:0 auto;padding:24px}
+  .card{background:rgba(17,24,39,.86);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  h1{font-size:46px;text-transform:lowercase;margin:12px 0;text-align:center;color:var(--gold);text-shadow:0 2px 8px #000}
+  h2{text-align:center;margin:6px 0 18px;color:#fde68a}.sub{text-align:center;color:#e5e7eb;margin-bottom:24px}
+  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+  button{border:none;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:700;cursor:pointer;background:#f59e0b;color:#111827;box-shadow:0 6px 0 #92400e;transition:.12s}
+  button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:0 3px 0 #92400e}.smallbtn{font-size:14px;padding:10px 12px;border-radius:12px;background:#e5e7eb;box-shadow:none}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:999px;font-weight:700}
+  .questionBox{background:rgba(255,255,255,.10);border-radius:22px;padding:22px;text-align:center;margin:16px 0;border:2px solid transparent}.questionBox.correct{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.25)}.questionBox.wrong{border-color:var(--red);box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+  .hanzi{font-size:40px;font-weight:900;line-height:1.05}.pinyin{font-size:18px;color:#fde68a;margin-top:4px}.meaning{font-size:22px;color:#e0f2fe;margin-top:8px}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.option{background:#fff7ed;color:#111827;border:2px solid transparent;border-radius:16px;padding:16px;font-size:18px;font-weight:700;text-align:center;cursor:pointer}.option.correct{border-color:var(--green);background:#dcfce7}.option.wrong{border-color:var(--red);background:#fee2e2}
+  .feedback{min-height:34px;text-align:center;font-weight:800;font-size:18px;margin:12px 0;color:#fde68a}.hidden{display:none!important}
+  .tiles,.answer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:76px;padding:12px;border-radius:18px}.tiles{background:rgba(255,255,255,.08)}.answer{background:rgba(250,204,21,.16);border:2px dashed rgba(250,204,21,.75);margin:15px 0}.tile{background:#fff;color:#111827;border-radius:14px;padding:8px 14px;min-width:66px;text-align:center;font-weight:900;cursor:grab;box-shadow:0 4px 0 #d1d5db;user-select:none}.tile .tHan{font-size:22px}.tile .tPin{font-size:12px;color:#6b7280}.ghost{opacity:.4}.correctAnswer{margin-top:10px;background:rgba(34,197,94,.16);padding:12px;border-radius:14px;color:#bbf7d0}.final{font-size:26px;text-align:center;line-height:1.6}.progressOuter{height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;min-width:180px}.progressInner{height:100%;background:var(--gold);width:0%}.footer{text-align:center;color:#ddd;margin-top:14px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="home" class="card">
+    <h1>welcome abdulla</h1>
+    <p class="sub">Lesson 18: Vacation Activities · Vocabulary + Grammar Review</p>
+    <div class="menu">
+      <button onclick="startGame('all')">All stages</button>
+      <button onclick="startGame('vocab')">Vocabulary only</button>
+      <button onclick="startGame('grammar')">Grammar only</button>
+      <button onclick="startGame('both')">Vocabulary + Grammar</button>
+    </div>
+    <p class="footer">Every mode is randomized, non-repeating, and scored out of 100.</p>
+  </section>
+
+  <section id="game" class="card hidden">
+    <div class="topbar">
+      <div class="pill" id="stageName">Stage</div>
+      <div class="pill">Question <span id="qNow">1</span>/<span id="qTotal">1</span></div>
+      <div class="pill">Score: <span id="score">0</span></div>
+      <div class="progressOuter"><div class="progressInner" id="progress"></div></div>
+      <button class="smallbtn" onclick="goHome()">Home</button>
+    </div>
+    <div id="vocabArea" class="hidden">
+      <h2>Choose the correct English meaning</h2>
+      <div id="vocabQuestion" class="questionBox"></div>
+      <div id="vocabOptions" class="options"></div>
+    </div>
+    <div id="grammarArea" class="hidden">
+      <h2>Drag the Chinese blocks into the answer box</h2>
+      <div id="engPrompt" class="questionBox meaning"></div>
+      <div class="answer" id="answerBox" ondragover="event.preventDefault()" ondrop="dropTile(event)"></div>
+      <div class="tiles" id="tileBox" ondragover="event.preventDefault()" ondrop="dropTile(event)"></div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div style="text-align:center"><button id="checkBtn" class="hidden" onclick="checkGrammar()">Check Answer</button><button id="nextBtn" class="hidden" onclick="nextQuestion()">Next</button></div>
+  </section>
+
+  <section id="result" class="card hidden"><h1>finished!</h1><div class="final" id="finalText"></div><div style="text-align:center;margin-top:20px"><button onclick="goHome()">Play Again</button></div></section>
+</div>
+<script>
+const vocab = [
+ {h:'去旅行',p:'qù lǚxíng',e:'go traveling'}, {h:'去爬山',p:'qù páshān',e:'go hiking'}, {h:'在家打電動',p:'zài jiā dǎ diàndòng',e:'play video games at home'}, {h:'去動物園',p:'qù dòngwùyuán',e:'go to the zoo'},
+ {h:'去海邊游泳',p:'qù hǎibiān yóuyǒng',e:'go swimming at the seaside'}, {h:'去釣魚',p:'qù diàoyú',e:'go fishing'}, {h:'暑假',p:'shǔjià',e:'summer vacation'}, {h:'海邊',p:'hǎibiān',e:'seaside'},
+ {h:'風景',p:'fēngjǐng',e:'scenery'}, {h:'活動',p:'huódòng',e:'activity'}, {h:'博物館',p:'bówùguǎn',e:'museum'}, {h:'動物園',p:'dòngwùyuán',e:'zoo'},
+ {h:'放假',p:'fàngjià',e:'have a holiday'}, {h:'敢',p:'gǎn',e:'dare to'}, {h:'不敢',p:'bù gǎn',e:'not dare to'}, {h:'怕',p:'pà',e:'be afraid of'},
+ {h:'爬山',p:'páshān',e:'hike / go mountain climbing'}, {h:'逛',p:'guàng',e:'stroll'}, {h:'出國',p:'chūguó',e:'go abroad'}, {h:'安靜',p:'ānjìng',e:'quiet'},
+ {h:'山',p:'shān',e:'mountain'}, {h:'海',p:'hǎi',e:'sea'}, {h:'水',p:'shuǐ',e:'water'}, {h:'火',p:'huǒ',e:'fire'}, {h:'風',p:'fēng',e:'wind'}
+];
+function T(h,p){return {h,p}}
+const ifQs = [
+ {en:'If I have time, I will go hiking.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('有時間','yǒu shíjiān'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('去爬山','qù páshān')]},
+ {en:'If it rains tomorrow, we will not play basketball.', ans:[T('如果','rúguǒ'),T('明天','míngtiān'),T('下雨','xià yǔ'),T('的話','de huà'),T('我們','wǒmen'),T('就','jiù'),T('不去打球','bú qù dǎqiú')]},
+ {en:'If it is too expensive, I will not buy it.', ans:[T('如果','rúguǒ'),T('太貴','tài guì'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('不買','bù mǎi')]},
+ {en:'If there is a discount, I will buy it.', ans:[T('如果','rúguǒ'),T('有打折','yǒu dǎzhé'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('買','mǎi')]},
+ {en:'If the wind is strong, I will stay at home and sleep.', ans:[T('如果','rúguǒ'),T('風很大','fēng hěn dà'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('在家睡覺','zài jiā shuìjiào')]},
+ {en:'If it is sunny, I will go swimming at the seaside.', ans:[T('如果','rúguǒ'),T('晴天','qíngtiān'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('去海邊游泳','qù hǎibiān yóuyǒng')]},
+ {en:'If it is the weekend, I will play basketball.', ans:[T('如果','rúguǒ'),T('週末','zhōumò'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('去打球','qù dǎqiú')]},
+ {en:'If it is cloudy, it will not be hot.', ans:[T('如果','rúguǒ'),T('多雲','duōyún'),T('的話','de huà'),T('天氣','tiānqì'),T('就','jiù'),T('不熱','bú rè')]},
+ {en:'If I go to the museum, I will go with you.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('去博物館','qù bówùguǎn'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('跟你一起去','gēn nǐ yìqǐ qù')]},
+ {en:'If she goes abroad, she will go with her family.', ans:[T('如果','rúguǒ'),T('她','tā'),T('出國','chūguó'),T('的話','de huà'),T('她','tā'),T('就','jiù'),T('跟家人一起去','gēn jiārén yìqǐ qù')]},
+ {en:'If I am afraid of water, I will not swim.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('怕水','pà shuǐ'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('不游泳','bù yóuyǒng')]},
+ {en:'If the scenery is good, I will take pictures.', ans:[T('如果','rúguǒ'),T('風景很好','fēngjǐng hěn hǎo'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('拍照','pāizhào')]},
+ {en:'If I have a holiday, I will travel.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('放假','fàngjià'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('去旅行','qù lǚxíng')]},
+ {en:'If I go to the zoo, I will stroll around.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('去動物園','qù dòngwùyuán'),T('的話'),T('我','wǒ'),T('就','jiù'),T('逛一逛','guàng yí guàng')]},
+ {en:'If the activity is quiet, I will like it.', ans:[T('如果','rúguǒ'),T('活動很安靜','huódòng hěn ānjìng'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('喜歡','xǐhuān')]},
+ {en:'If I dare to swim, I will go to the seaside.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('敢游泳','gǎn yóuyǒng'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('去海邊','qù hǎibiān')]},
+ {en:'If I am hungry, I will eat.', ans:[T('如果','rúguǒ'),T('我','wǒ'),T('肚子餓','dùzi è'),T('的話','de huà'),T('我','wǒ'),T('就','jiù'),T('吃飯','chīfàn')]},
+ {en:'If you are tired, you can rest at home.', ans:[T('如果','rúguǒ'),T('你','nǐ'),T('累','lèi'),T('的話','de huà'),T('你','nǐ'),T('就','jiù'),T('可以在家休息','kěyǐ zài jiā xiūxí')]},
+ {en:'If we go traveling, we will first go to the museum.', ans:[T('如果','rúguǒ'),T('我們','wǒmen'),T('去旅行','qù lǚxíng'),T('的話','de huà'),T('我們','wǒmen'),T('就','jiù'),T('先去博物館','xiān qù bówùguǎn')]},
+ {en:'If you do not dare to hike, we will go to the zoo.', ans:[T('如果','rúguǒ'),T('你','nǐ'),T('不敢爬山','bù gǎn páshān'),T('的話','de huà'),T('我們','wǒmen'),T('就','jiù'),T('去動物園','qù dòngwùyuán')]}
+];
+const genQs = [
+ {en:'I go to the zoo with you.', ans:[T('我','wǒ'),T('跟','gēn'),T('你','nǐ'),T('去動物園','qù dòngwùyuán')]},
+ {en:'I go hiking with my friend.', ans:[T('我','wǒ'),T('跟','gēn'),T('朋友','péngyǒu'),T('去爬山','qù páshān')]},
+ {en:'She goes abroad with her family.', ans:[T('她','tā'),T('跟','gēn'),T('家人','jiārén'),T('出國','chūguó')]},
+ {en:'He plays basketball with Dazhong.', ans:[T('他','tā'),T('跟','gēn'),T('大中','Dàzhōng'),T('打球','dǎqiú')]},
+ {en:'Xiaomei goes to the museum with Xiaohuang.', ans:[T('小美','Xiǎoměi'),T('跟','gēn'),T('小黃','Xiǎohuáng'),T('去博物館','qù bówùguǎn')]},
+ {en:'I swim at the seaside with my older brother.', ans:[T('我','wǒ'),T('跟','gēn'),T('哥哥','gēge'),T('去海邊游泳','qù hǎibiān yóuyǒng')]},
+ {en:'We travel with our teacher.', ans:[T('我們','wǒmen'),T('跟','gēn'),T('老師','lǎoshī'),T('去旅行','qù lǚxíng')]},
+ {en:'You stroll around with your classmates.', ans:[T('你','nǐ'),T('跟','gēn'),T('同學','tóngxué'),T('逛一逛','guàng yí guàng')]},
+ {en:'I play video games at home with Abdulla.', ans:[T('我','wǒ'),T('跟','gēn'),T('Abdulla','Abdulla'),T('在家打電動','zài jiā dǎ diàndòng')]},
+ {en:'She goes fishing with her father.', ans:[T('她','tā'),T('跟','gēn'),T('爸爸','bàba'),T('去釣魚','qù diàoyú')]},
+ {en:'I eat with my family.', ans:[T('我','wǒ'),T('跟','gēn'),T('家人','jiārén'),T('吃飯','chīfàn')]},
+ {en:'He rests at home with his dog.', ans:[T('他','tā'),T('跟','gēn'),T('狗','gǒu'),T('在家休息','zài jiā xiūxí')]},
+ {en:'Xiaohuang goes to quiet activities with me.', ans:[T('小黃','Xiǎohuáng'),T('跟','gēn'),T('我','wǒ'),T('去安靜的活動','qù ānjìng de huódòng')]},
+ {en:'I look at scenery with my friend.', ans:[T('我','wǒ'),T('跟','gēn'),T('朋友','péngyǒu'),T('看風景','kàn fēngjǐng')]},
+ {en:'We go to the seaside with Xiaomei.', ans:[T('我們','wǒmen'),T('跟','gēn'),T('小美','Xiǎoměi'),T('去海邊','qù hǎibiān')]},
+ {en:'You go to the museum with me.', ans:[T('你','nǐ'),T('跟','gēn'),T('我','wǒ'),T('去博物館','qù bówùguǎn')]},
+ {en:'I practice Chinese with my teacher.', ans:[T('我','wǒ'),T('跟','gēn'),T('老師','lǎoshī'),T('練習中文','liànxí Zhōngwén')]},
+ {en:'They play basketball with friends on the weekend.', ans:[T('他們','tāmen'),T('週末','zhōumò'),T('跟','gēn'),T('朋友','péngyǒu'),T('打球','dǎqiú')]},
+ {en:'Lìwén goes abroad with her mother.', ans:[T('麗文','Lìwén'),T('跟','gēn'),T('媽媽','māma'),T('出國','chūguó')]},
+ {en:'Dazhong swims with Xiaohuang.', ans:[T('大中','Dàzhōng'),T('跟','gēn'),T('小黃','Xiǎohuáng'),T('游泳','yóuyǒng')]}
+];
+const distractors=[T('因為','yīnwèi'),T('所以','suǒyǐ'),T('但是','dànshì'),T('很','hěn'),T('也','yě'),T('先','xiān'),T('再','zài'),T('喜歡','xǐhuān'),T('想要','xiǎngyào'),T('不錯','búcuò'),T('真有錢','zhēn yǒuqián')];
+let questions=[],idx=0,correct=0,locked=false,current=null,dragId=null;
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startGame(mode){document.getElementById('home').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('game').classList.remove('hidden');idx=0;correct=0;locked=false;
+ let qs=[]; if(mode==='vocab') qs=shuffle(vocab).map(v=>({type:'vocab',data:v})); else if(mode==='grammar') qs=shuffle([...ifQs.map(q=>({type:'grammar',kind:'If clause',data:q})),...genQs.map(q=>({type:'grammar',kind:'跟 + someone + action',data:q}))]); else qs=[...shuffle(vocab).map(v=>({type:'vocab',data:v})),...shuffle(ifQs.map(q=>({type:'grammar',kind:'If clause',data:q}))),...shuffle(genQs.map(q=>({type:'grammar',kind:'跟 + someone + action',data:q})))]
+ questions=qs; showQuestion();}
+function updateTop(){document.getElementById('qNow').textContent=idx+1;document.getElementById('qTotal').textContent=questions.length;document.getElementById('score').textContent=Math.round((correct/Math.max(idx,1))*100);document.getElementById('progress').style.width=(idx/questions.length*100)+'%';}
+function showQuestion(){locked=false;document.getElementById('feedback').textContent='';document.getElementById('nextBtn').classList.add('hidden');document.getElementById('checkBtn').classList.add('hidden');if(idx>=questions.length)return finish();current=questions[idx];updateTop();document.getElementById('vocabArea').classList.toggle('hidden',current.type!=='vocab');document.getElementById('grammarArea').classList.toggle('hidden',current.type!=='grammar');if(current.type==='vocab')showVocab();else showGrammar();}
+function showVocab(){document.getElementById('stageName').textContent='Vocabulary';let v=current.data;let q=document.getElementById('vocabQuestion');q.className='questionBox';q.innerHTML=`<div class="hanzi">${v.h}</div><div class="pinyin">${v.p}</div>`;let wrong=shuffle(vocab.filter(x=>x.e!==v.e)).slice(0,3).map(x=>x.e);let opts=shuffle([v.e,...wrong]);let box=document.getElementById('vocabOptions');box.innerHTML='';opts.forEach(o=>{let d=document.createElement('div');d.className='option';d.textContent=o;d.onclick=()=>checkVocab(d,o,v.e);box.appendChild(d)});}
+function checkVocab(el,choice,answer){if(locked)return;locked=true;let ok=choice===answer;if(ok)correct++;document.querySelectorAll('.option').forEach(o=>{if(o.textContent===answer)o.classList.add('correct')});if(!ok)el.classList.add('wrong');document.getElementById('vocabQuestion').classList.add(ok?'correct':'wrong');document.getElementById('feedback').textContent=ok?'Correct!':'Correct answer: '+answer;document.getElementById('nextBtn').classList.remove('hidden');}
+function showGrammar(){document.getElementById('stageName').textContent=current.kind;document.getElementById('engPrompt').className='questionBox meaning';document.getElementById('engPrompt').textContent=current.data.en;document.getElementById('answerBox').innerHTML='';let pool=shuffle([...current.data.ans,...shuffle(distractors).slice(0,4)]);let tb=document.getElementById('tileBox');tb.innerHTML='';pool.forEach((t,i)=>tb.appendChild(makeTile(t,'tile'+idx+'_'+i)));document.getElementById('checkBtn').classList.remove('hidden');}
+function makeTile(t,id){let d=document.createElement('div');d.className='tile';d.draggable=true;d.id=id;d.dataset.h=t.h;d.dataset.p=t.p||'';d.innerHTML=`<div class="tHan">${t.h}</div><div class="tPin">${t.p||''}</div>`;d.ondragstart=e=>{dragId=d.id;setTimeout(()=>d.classList.add('ghost'),0)};d.ondragend=e=>d.classList.remove('ghost');d.onclick=()=>{let parent=d.parentElement.id;document.getElementById(parent==='answerBox'?'tileBox':'answerBox').appendChild(d)};return d;}
+function dropTile(e){e.preventDefault();if(dragId){e.currentTarget.appendChild(document.getElementById(dragId));dragId=null}}
+function checkGrammar(){if(locked)return;locked=true;let chosen=[...document.getElementById('answerBox').children].map(x=>x.dataset.h);let ans=current.data.ans.map(x=>x.h);let ok=chosen.length===ans.length && chosen.every((x,i)=>x===ans[i]);if(ok)correct++;document.getElementById('engPrompt').classList.add(ok?'correct':'wrong');let fb=document.getElementById('feedback');if(ok){fb.textContent='Correct!'}else{fb.innerHTML='Not quite. Correct answer:<div class="correctAnswer">'+current.data.ans.map(x=>`<span class="tile" style="display:inline-block;margin:4px"><div class="tHan">${x.h}</div><div class="tPin">${x.p||''}</div></span>`).join('')+'</div>'}document.getElementById('checkBtn').classList.add('hidden');document.getElementById('nextBtn').classList.remove('hidden');}
+function nextQuestion(){idx++;showQuestion()}
+function finish(){document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.remove('hidden');let pct=Math.round((correct/questions.length)*100);document.getElementById('finalText').innerHTML=`Your score: <b>${pct}/100</b><br>${correct} correct out of ${questions.length}.<br>${pct>=90?'Excellent work! 🐪':'Good practice. Try again and beat your score!'}`;}
+function goHome(){document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
+</script>
+</body>
+</html>
